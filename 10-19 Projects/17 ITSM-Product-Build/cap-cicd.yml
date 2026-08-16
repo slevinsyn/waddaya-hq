@@ -1,0 +1,869 @@
+# name: CAP CI/CD (Enterprise GitOps + Argo CD)
+
+# on:
+#   push:
+#     branches:
+#       - dev
+#       - sandbox
+#       - staging
+#       - main
+#       - feature/**
+#       - fix/**
+#       - chore/**
+#       - refactor/**
+#       - hotfix/**
+#       - release/**
+#     paths-ignore:
+#       - '**/*.md'
+#       - 'docs/**'
+#   pull_request:
+#     branches:
+#       - dev
+#       - sandbox
+#       - staging
+#       - main
+#     paths-ignore:
+#       - '**/*.md'
+#       - 'docs/**'
+# permissions:
+#   contents: read
+#   packages: write
+#   security-events: write
+#   pull-requests: write
+#   checks: write
+# concurrency:
+#   group: cap-cicd-${{ github.ref }}
+#   cancel-in-progress: true
+# env:
+#   NODE_VERSION: 20
+#   # ----------------------------------------------------------
+#   # PRIVATE VPS REGISTRY
+#   # ----------------------------------------------------------
+#   REGISTRY: 77.37.44.235:5000
+#   IMAGE_REPOSITORY: cap-app
+#   IMAGE_NAME: 77.37.44.235:5000/cap-app
+#   # ----------------------------------------------------------
+#   # GITOPS REPO
+#   # ----------------------------------------------------------
+#   GITOPS_REPO: Waddaya-Repo/itsm-infra
+#   # ----------------------------------------------------------
+#   # GITOPS VALUES FILES
+#   # ----------------------------------------------------------
+#   GITOPS_DEV_FILE: apps/cap-app/values-dev.yaml
+#   GITOPS_SANDBOX_FILE: apps/cap-app/values-sandbox.yaml
+#   GITOPS_STAGING_FILE: apps/cap-app/values-staging.yaml
+#   GITOPS_PROD_FILE: apps/cap-app/values-prod.yaml
+# jobs:
+#   # ==========================================================
+#   # 1. CODE QUALITY + TESTS
+#   # Runs on all pushes + PRs
+#   # ==========================================================
+#   test:
+#     name: Code Quality & Tests
+#     runs-on: ubuntu-latest
+#     steps:
+#       - name: Checkout repository
+#         uses: actions/checkout@v5
+#       - name: Setup Node.js
+#         uses: actions/setup-node@v5
+#         with:
+#           node-version: ${{ env.NODE_VERSION }}
+#           cache: npm
+#       - name: Install dependencies
+#         run: npm ci
+#       - name: Run format check
+#         run: npm run format:check --if-present
+#       - name: Run ESLint
+#         run: npm run lint --if-present
+#       - name: Run type check
+#         run: npm run typecheck --if-present
+#       - name: Run CAP build validation
+#         run: npx cds build --production
+#       - name: Run tests
+#         run: npm run test --if-present
+#       - name: Run test coverage
+#         run: npm run test:coverage --if-present
+#       - name: Run dependency audit
+#         run: npm audit --audit-level=high || true
+#   # ==========================================================
+#   # 2. SECURITY SCANS
+#   # Enterprise-grade security gate
+#   # ==========================================================
+#   security:
+#     name: Security Scans
+#     runs-on: ubuntu-latest
+#     needs: test
+#     steps:
+#       - name: Checkout repository
+#         uses: actions/checkout@v5
+#       # - name: Run Gitleaks (Secrets Scan)
+#       #   uses: gitleaks/gitleaks-action@v2
+#       #   env:
+#       #     GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+#       - name: Run TruffleHog Secret Scan
+#         uses: trufflesecurity/trufflehog@main
+#         with:
+#           path: .
+#           base: main
+#           head: HEAD
+#       - name: Run Trivy FS Scan
+#         uses: aquasecurity/trivy-action@v0.24.0
+#         with:
+#           scan-type: fs
+#           scan-ref: .
+#           format: table
+#           exit-code: 1
+#           severity: CRITICAL,HIGH
+#   # ==========================================================
+#   # 3. VALIDATE BUILD
+#   # Only for meaningful branches / PRs
+#   # ==========================================================
+#   build:
+#     name: Validate Build
+#     runs-on: ubuntu-latest
+#     needs: [test, security]
+#     if: |
+#       (github.event_name == 'push' && (
+#         github.ref_name == 'dev' ||
+#         github.ref_name == 'sandbox' ||
+#         github.ref_name == 'staging' ||
+#         github.ref_name == 'main' ||
+#         startsWith(github.ref_name, 'release/') ||
+#         startsWith(github.ref_name, 'hotfix/')
+#       )) ||
+#       (github.event_name == 'pull_request' && (
+#         github.base_ref == 'dev' ||
+#         github.base_ref == 'sandbox' ||
+#         github.base_ref == 'staging' ||
+#         github.base_ref == 'main'
+#       ))
+#     steps:
+#       - name: Checkout repository
+#         uses: actions/checkout@v5
+#       - name: Setup Node.js
+#         uses: actions/setup-node@v5
+#         with:
+#           node-version: ${{ env.NODE_VERSION }}
+#           cache: npm
+#       - name: Install dependencies
+#         run: npm ci
+#       - name: Build application
+#         run: npm run build --if-present
+#   # ==========================================================
+#   # 4. DOCKER BUILD + PUSH
+#   # Only for deployable branches
+#   # Produces immutable digest for GitOps
+#   # ==========================================================
+#   docker:
+#     name: Build & Push Docker Image
+#     runs-on: ubuntu-latest
+#     needs: [test, security, build]
+#     if: |
+#       github.event_name == 'push' && (
+#         github.ref_name == 'dev' ||
+#         github.ref_name == 'sandbox' ||
+#         github.ref_name == 'staging' ||
+#         github.ref_name == 'main' ||
+#         startsWith(github.ref_name, 'release/') ||
+#         startsWith(github.ref_name, 'hotfix/')
+#       )
+#     outputs:
+#       image_tag: ${{ steps.meta.outputs.image_tag }}
+#       image_digest: ${{ steps.build_push.outputs.digest }}
+#     steps:
+#       - name: Checkout repository
+#         uses: actions/checkout@v5
+#       - name: Set image metadata
+#         id: meta
+#         shell: bash
+#         run: |
+#           SHORT_SHA=$(echo "${GITHUB_SHA}" | cut -c1-7)
+#           if [[ "${GITHUB_REF_NAME}" == "dev" ]]; then
+#             echo "image_tag=dev-${SHORT_SHA}" >> $GITHUB_OUTPUT
+#           elif [[ "${GITHUB_REF_NAME}" == "sandbox" ]]; then
+#             echo "image_tag=sandbox-${SHORT_SHA}" >> $GITHUB_OUTPUT
+#           elif [[ "${GITHUB_REF_NAME}" == "staging" ]]; then
+#             echo "image_tag=staging-${SHORT_SHA}" >> $GITHUB_OUTPUT
+#           elif [[ "${GITHUB_REF_NAME}" == "main" ]]; then
+#             echo "image_tag=prod-${SHORT_SHA}" >> $GITHUB_OUTPUT
+#           elif [[ "${GITHUB_REF_NAME}" == release/* ]]; then
+#             echo "image_tag=release-${SHORT_SHA}" >> $GITHUB_OUTPUT
+#           elif [[ "${GITHUB_REF_NAME}" == hotfix/* ]]; then
+#             echo "image_tag=hotfix-${SHORT_SHA}" >> $GITHUB_OUTPUT
+#           else
+#             echo "image_tag=${SHORT_SHA}" >> $GITHUB_OUTPUT
+#           fi
+#       - name: Set up Docker Buildx
+#         uses: docker/setup-buildx-action@v3
+#       # - name: Login to Private VPS Registry
+#       #   run: |
+#       #     echo "${{ secrets.REGISTRY_PASSWORD }}" | docker login ${{ env.REGISTRY }} \
+#       #       -u "${{ secrets.REGISTRY_USERNAME }}" \
+#       #       --password-stdin
+#       - name: Build and Push Docker image
+#         id: build_push
+#         uses: docker/build-push-action@v6
+#         with:
+#           context: .
+#           push: true
+#           tags: |
+#             ${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.image_tag }}
+#           labels: |
+#             org.opencontainers.image.title=waddaya-itsm
+#             org.opencontainers.image.source=${{ github.repository }}
+#             org.opencontainers.image.revision=${{ github.sha }}
+#           cache-from: type=registry,ref=${{ env.IMAGE_NAME }}:buildcache
+#           cache-to: type=registry,ref=${{ env.IMAGE_NAME }}:buildcache,mode=max
+#       - name: Scan built Docker image
+#         uses: aquasecurity/trivy-action@0.28.0
+#         with:
+#           image-ref: ${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.image_tag }}
+#           format: table
+#           exit-code: 1
+#           severity: CRITICAL,HIGH
+#       - name: Install Cosign
+#         uses: sigstore/cosign-installer@v3
+#       - name: Sign Docker Image
+#         env:
+#           COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+#         run: |
+#           echo "${{ secrets.COSIGN_PRIVATE_KEY }}" > cosign.key
+#           cosign sign --yes \
+#             --key cosign.key \
+#             ${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.image_tag }}
+
+#   # ==========================================================
+#   # 5. UPDATE GITOPS FOR DEV
+#   # Runs ONLY on push to dev
+#   # ==========================================================
+#   update-gitops-dev:
+#     name: Update GitOps Repo (Dev)
+#     runs-on: ubuntu-latest
+#     needs: docker
+#     environment:
+#       name: development
+#     if: |
+#       github.event_name == 'push' && github.ref_name == 'dev'
+#     steps:
+#       - name: Checkout GitOps repo
+#         uses: actions/checkout@v5
+#         with:
+#           repository: ${{ env.GITOPS_REPO }}
+#           token: ${{ secrets.GITOPS_REPO_TOKEN }}
+#           path: gitops
+
+#       - name: Install yq
+#         uses: mikefarah/yq@v4.44.3
+
+#       - name: Update dev image digest
+#         shell: bash
+#         run: |
+#           cd gitops
+#           yq -i '.image.repository = "${{ env.IMAGE_NAME }}"' ${{ env.GITOPS_DEV_FILE }}
+#           yq -i '.image.tag = "${{ needs.docker.outputs.image_tag }}"' ${{ env.GITOPS_DEV_FILE }}
+#           yq -i '.image.digest = "${{ needs.docker.outputs.image_digest }}"' ${{ env.GITOPS_DEV_FILE }}
+
+#       - name: Commit and push dev changes
+#         shell: bash
+#         run: |
+#           cd gitops
+#           git config user.name "github-actions"
+#           git config user.email "github-actions@github.com"
+#           git add ${{ env.GITOPS_DEV_FILE }}
+#           git commit -m "Deploy cap-app ${{ needs.docker.outputs.image_tag }} to dev" || echo "No changes to commit"
+#           git push
+#   # ==========================================================
+#   # 6. UPDATE GITOPS FOR SANDBOX
+#   # Runs ONLY on push to sandbox
+#   # ==========================================================
+#   update-gitops-sandbox:
+#     name: Update GitOps Repo (Sandbox)
+#     runs-on: ubuntu-latest
+#     needs: docker
+#     environment:
+#       name: sandbox
+#     if: |
+#       github.event_name == 'push' && github.ref_name == 'sandbox'
+#     steps:
+#       - name: Checkout GitOps repo
+#         uses: actions/checkout@v5
+#         with:
+#           repository: ${{ env.GITOPS_REPO }}
+#           token: ${{ secrets.GITOPS_REPO_TOKEN }}
+#           path: gitops
+#       - name: Install yq
+#         uses: mikefarah/yq@v4.44.3
+#       - name: Update sandbox image digest
+#         shell: bash
+#         run: |
+#           cd gitops
+#           yq -i '.image.repository = "${{ env.IMAGE_NAME }}"' ${{ env.GITOPS_SANDBOX_FILE }}
+#           yq -i '.image.tag = "${{ needs.docker.outputs.image_tag }}"' ${{ env.GITOPS_SANDBOX_FILE }}
+#           yq -i '.image.digest = "${{ needs.docker.outputs.image_digest }}"' ${{ env.GITOPS_SANDBOX_FILE }}
+
+#       - name: Commit and push sandbox changes
+
+#         shell: bash
+
+#         run: |
+
+#           cd gitops
+
+#           git config user.name "github-actions"
+
+#           git config user.email "github-actions@github.com"
+
+#           git add ${{ env.GITOPS_SANDBOX_FILE }}
+
+#           git commit -m "Deploy cap-app ${{ needs.docker.outputs.image_tag }} to sandbox" || echo "No changes to commit"
+
+#           git push
+
+#   # ==========================================================
+
+#   # 7. UPDATE GITOPS FOR STAGING
+#   # Staging + release branches
+#   # Uses immutable image digest
+#   # ==========================================================
+#   update-gitops-staging:
+#     name: Update GitOps Repo (Staging)
+#     runs-on: ubuntu-latest
+#     needs: docker
+#     environment:
+#       name: staging
+#     if: |
+#       github.event_name == 'push' && (
+#         github.ref_name == 'staging' ||
+#         startsWith(github.ref_name, 'release/')
+#       )
+#     steps:
+#       - name: Checkout GitOps repo
+#         uses: actions/checkout@v5
+#         with:
+#           repository: ${{ env.GITOPS_REPO }}
+#           token: ${{ secrets.GITOPS_REPO_TOKEN }}
+#           path: gitops
+#       - name: Install yq
+#         uses: mikefarah/yq@v4.44.3
+#       - name: Update staging image digest
+#         shell: bash
+#         run: |
+#           cd gitops
+#           yq -i '.image.repository = "${{ env.IMAGE_NAME }}"' ${{ env.GITOPS_STAGING_FILE }}
+#           yq -i '.image.tag = "${{ needs.docker.outputs.image_tag }}"' ${{ env.GITOPS_STAGING_FILE }}
+#           yq -i '.image.digest = "${{ needs.docker.outputs.image_digest }}"' ${{ env.GITOPS_STAGING_FILE }}
+#       - name: Commit and push staging changes
+#         shell: bash
+#         run: |
+#           cd gitops
+#           git config user.name "github-actions"
+#           git config user.email "github-actions@github.com"
+#           git add ${{ env.GITOPS_STAGING_FILE }}
+#           git commit -m "Deploy cap-app ${{ needs.docker.outputs.image_tag }} to staging" || echo "No changes to commit"
+#           git push
+
+#   # ==========================================================
+#   # 8. UPDATE GITOPS FOR PRODUCTION
+#   # Main + hotfix branches
+#   # Protected via GitHub Environment approvals
+#   # ==========================================================
+#   update-gitops-prod:
+#     name: Update GitOps Repo (Production)
+#     runs-on: ubuntu-latest
+#     needs: docker
+#     environment:
+#       name: production
+#     if: |
+#       github.event_name == 'push' && (
+#         github.ref_name == 'main' ||
+#         startsWith(github.ref_name, 'hotfix/')
+#       )
+#     steps:
+#       - name: Checkout GitOps repo
+#         uses: actions/checkout@v5
+#         with:
+#           repository: ${{ env.GITOPS_REPO }}
+#           token: ${{ secrets.GITOPS_REPO_TOKEN }}
+#           path: gitops
+#       - name: Install yq
+#         uses: mikefarah/yq@v4.44.3
+#       - name: Update production image digest
+#         shell: bash
+#         run: |
+#           cd gitops
+#           yq -i '.image.repository = "${{ env.IMAGE_NAME }}"' ${{ env.GITOPS_PROD_FILE }}
+#           yq -i '.image.tag = "${{ needs.docker.outputs.image_tag }}"' ${{ env.GITOPS_PROD_FILE }}
+#           yq -i '.image.digest = "${{ needs.docker.outputs.image_digest }}"' ${{ env.GITOPS_PROD_FILE }}
+#       - name: Commit and push production changes
+#         shell: bash
+#         run: |
+#           cd gitops
+#           git config user.name "github-actions"
+#           git config user.email "github-actions@github.com"
+#           git add ${{ env.GITOPS_PROD_FILE }}
+#           git commit -m "Deploy cap-app ${{ needs.docker.outputs.image_tag }} to production" || echo "No changes to commit"
+#           git push
+
+name: CAP CI/CD (Enterprise GitOps + Argo CD)
+
+on:
+  push:
+    branches:
+      - dev
+      - sandbox
+      - staging
+      - main
+      - feature/**
+      - fix/**
+      - chore/**
+      - refactor/**
+      - hotfix/**
+      - release/**
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+
+  pull_request:
+    branches:
+      - dev
+      - sandbox
+      - staging
+      - main
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+
+permissions:
+  contents: read
+  packages: write
+  security-events: write
+  pull-requests: write
+  checks: write
+
+concurrency:
+  group: cap-cicd-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 20
+
+  # ----------------------------------------------------------
+  # PRIVATE VPS REGISTRY
+  # ----------------------------------------------------------
+  REGISTRY: 77.37.44.235:5000
+  IMAGE_REPOSITORY: cap-app
+  IMAGE_NAME: 77.37.44.235:5000/cap-app
+
+  # ----------------------------------------------------------
+  # GITOPS REPO
+  # ----------------------------------------------------------
+  GITOPS_REPO: Waddaya-Repo/itsm-infra
+
+  # ----------------------------------------------------------
+  # GITOPS VALUES FILES
+  # ----------------------------------------------------------
+  GITOPS_DEV_FILE: apps/cap-app/values-dev.yaml
+  GITOPS_SANDBOX_FILE: apps/cap-app/values-sandbox.yaml
+  GITOPS_STAGING_FILE: apps/cap-app/values-staging.yaml
+  GITOPS_PROD_FILE: apps/cap-app/values-prod.yaml
+
+jobs:
+  # ==========================================================
+  # 1. CODE QUALITY + TESTS
+  # Runs on all pushes + PRs
+  # ==========================================================
+  test:
+    name: Code Quality & Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run format check
+        run: npm run format:check --if-present
+
+      - name: Run ESLint
+        run: npm run lint --if-present
+
+      - name: Run type check
+        run: npm run typecheck --if-present
+
+      - name: Run CAP build validation
+        run: npx cds build --production
+
+      - name: Run tests
+        run: npm run test --if-present
+
+      - name: Run test coverage
+        run: npm run test:coverage --if-present
+
+      - name: Run dependency audit (non-blocking)
+        run: npm audit --omit=dev --audit-level=high || true
+
+  # ==========================================================
+  # 2. SECURITY SCANS
+  # Secret scanning + informational filesystem scan
+  # ==========================================================
+  security:
+    name: Security Scans
+    runs-on: ubuntu-latest
+    needs: test
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      # Optional alternative:
+      # - name: Run Gitleaks (Secrets Scan)
+      #   uses: gitleaks/gitleaks-action@v2
+      #   env:
+      #     GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run TruffleHog Secret Scan
+        uses: trufflesecurity/trufflehog@main
+        with:
+          path: .
+          base: main
+          head: HEAD
+
+      - name: Run Trivy FS Scan (non-blocking)
+        uses: aquasecurity/trivy-action@v0.24.0
+        env:
+          TRIVY_INSECURE: "true"
+        with:
+          scan-type: image
+          image-ref: ${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.image_tag }}
+          format: table
+          exit-code: 1
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+
+  # ==========================================================
+  # 3. VALIDATE BUILD
+  # Only for meaningful branches / PRs
+  # ==========================================================
+  build:
+    name: Validate Build
+    runs-on: ubuntu-latest
+    needs: [test, security]
+    if: |
+      (github.event_name == 'push' && (
+        github.ref_name == 'dev' ||
+        github.ref_name == 'sandbox' ||
+        github.ref_name == 'staging' ||
+        github.ref_name == 'main' ||
+        startsWith(github.ref_name, 'release/') ||
+        startsWith(github.ref_name, 'hotfix/')
+      )) ||
+      (github.event_name == 'pull_request' && (
+        github.base_ref == 'dev' ||
+        github.base_ref == 'sandbox' ||
+        github.base_ref == 'staging' ||
+        github.base_ref == 'main'
+      ))
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build application
+        run: npm run build --if-present
+
+  # ==========================================================
+  # 4. DOCKER BUILD + PUSH
+  # Only for deployable branches
+  # Produces immutable digest for GitOps
+  # ==========================================================
+  docker:
+    name: Build & Push Docker Image
+    # runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, docker, vps]
+    needs: [test, security, build]
+    if: |
+      github.event_name == 'push' && (
+        github.ref_name == 'dev' ||
+        github.ref_name == 'sandbox' ||
+        github.ref_name == 'staging' ||
+        github.ref_name == 'main' ||
+        startsWith(github.ref_name, 'release/') ||
+        startsWith(github.ref_name, 'hotfix/')
+      )
+
+    outputs:
+      image_tag: ${{ steps.meta.outputs.image_tag }}
+      image_digest: ${{ steps.build_push.outputs.digest }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set image metadata
+        id: meta
+        shell: bash
+        run: |
+          SHORT_SHA=$(echo "${GITHUB_SHA}" | cut -c1-7)
+
+          if [[ "${GITHUB_REF_NAME}" == "dev" ]]; then
+            echo "image_tag=dev-${SHORT_SHA}" >> $GITHUB_OUTPUT
+          elif [[ "${GITHUB_REF_NAME}" == "sandbox" ]]; then
+            echo "image_tag=sandbox-${SHORT_SHA}" >> $GITHUB_OUTPUT
+          elif [[ "${GITHUB_REF_NAME}" == "staging" ]]; then
+            echo "image_tag=staging-${SHORT_SHA}" >> $GITHUB_OUTPUT
+          elif [[ "${GITHUB_REF_NAME}" == "main" ]]; then
+            echo "image_tag=prod-${SHORT_SHA}" >> $GITHUB_OUTPUT
+          elif [[ "${GITHUB_REF_NAME}" == release/* ]]; then
+            echo "image_tag=release-${SHORT_SHA}" >> $GITHUB_OUTPUT
+          elif [[ "${GITHUB_REF_NAME}" == hotfix/* ]]; then
+            echo "image_tag=hotfix-${SHORT_SHA}" >> $GITHUB_OUTPUT
+          else
+            echo "image_tag=${SHORT_SHA}" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+        with:
+          buildkitd-config-inline: |
+            [registry."77.37.44.235:5000"]
+              http = true
+              insecure = true
+
+      # IMPORTANT: Uncomment this if your private registry requires auth
+      # - name: Login to Private VPS Registry
+      #   run: |
+      #     echo "${{ secrets.REGISTRY_PASSWORD }}" | docker login ${{ env.REGISTRY }} \
+      #       -u "${{ secrets.REGISTRY_USERNAME }}" \
+      #       --password-stdin
+
+      - name: Build and Push Docker image
+        id: build_push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.image_tag }}
+          labels: |
+            org.opencontainers.image.title=waddaya-itsm
+            org.opencontainers.image.source=${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          # cache-from: type=registry,ref=${{ env.IMAGE_NAME }}:buildcache
+          # cache-to: type=registry,ref=${{ env.IMAGE_NAME }}:buildcache,mode=max
+
+      - name: Scan built Docker image
+        uses: aquasecurity/trivy-action@v0.24.0
+        with:
+          scan-type: image
+          image-ref: ${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.image_tag }}
+          format: table
+          exit-code: 1
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@v3
+
+      - name: Sign Docker Image
+        env:
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+        run: |
+          echo "${{ secrets.COSIGN_PRIVATE_KEY }}" > cosign.key
+          cosign sign --yes \
+            --key cosign.key \
+            ${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.image_tag }}
+
+  # ==========================================================
+  # 5. UPDATE GITOPS FOR DEV
+  # Runs ONLY on push to dev
+  # ==========================================================
+  update-gitops-dev:
+    name: Update GitOps Repo (Dev)
+    # runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, docker, vps]
+    needs: docker
+    environment:
+      name: development
+    if: github.event_name == 'push' && github.ref_name == 'dev'
+
+    steps:
+      - name: Checkout GitOps repo
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ env.GITOPS_REPO }}
+          token: ${{ secrets.GITOPS_REPO_TOKEN }}
+          path: gitops
+
+      - name: Install yq
+        uses: mikefarah/yq@v4.44.3
+
+      - name: Update dev image digest
+        shell: bash
+        run: |
+          cd gitops
+          yq -i '.image.repository = "${{ env.IMAGE_NAME }}"' ${{ env.GITOPS_DEV_FILE }}
+          yq -i '.image.tag = "${{ needs.docker.outputs.image_tag }}"' ${{ env.GITOPS_DEV_FILE }}
+          yq -i '.image.digest = "${{ needs.docker.outputs.image_digest }}"' ${{ env.GITOPS_DEV_FILE }}
+
+      - name: Commit and push dev changes
+        shell: bash
+        run: |
+          cd gitops
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add ${{ env.GITOPS_DEV_FILE }}
+          git commit -m "Deploy cap-app ${{ needs.docker.outputs.image_tag }} to dev" || echo "No changes to commit"
+          git push
+
+  # ==========================================================
+  # 6. UPDATE GITOPS FOR SANDBOX
+  # Runs ONLY on push to sandbox
+  # ==========================================================
+  update-gitops-sandbox:
+    name: Update GitOps Repo (Sandbox)
+    # runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, docker, vps]
+    needs: docker
+    environment:
+      name: sandbox
+    if: github.event_name == 'push' && github.ref_name == 'sandbox'
+
+    steps:
+      - name: Checkout GitOps repo
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ env.GITOPS_REPO }}
+          token: ${{ secrets.GITOPS_REPO_TOKEN }}
+          path: gitops
+
+      - name: Install yq
+        uses: mikefarah/yq@v4.44.3
+
+      - name: Update sandbox image digest
+        shell: bash
+        run: |
+          cd gitops
+          yq -i '.image.repository = "${{ env.IMAGE_NAME }}"' ${{ env.GITOPS_SANDBOX_FILE }}
+          yq -i '.image.tag = "${{ needs.docker.outputs.image_tag }}"' ${{ env.GITOPS_SANDBOX_FILE }}
+          yq -i '.image.digest = "${{ needs.docker.outputs.image_digest }}"' ${{ env.GITOPS_SANDBOX_FILE }}
+
+      - name: Commit and push sandbox changes
+        shell: bash
+        run: |
+          cd gitops
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add ${{ env.GITOPS_SANDBOX_FILE }}
+          git commit -m "Deploy cap-app ${{ needs.docker.outputs.image_tag }} to sandbox" || echo "No changes to commit"
+          git push
+
+  # ==========================================================
+  # 7. UPDATE GITOPS FOR STAGING
+  # Staging + release branches
+  # Uses immutable image digest
+  # ==========================================================
+  update-gitops-staging:
+    name: Update GitOps Repo (Staging)
+    # runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, docker, vps]
+    needs: docker
+    environment:
+      name: staging
+    if: |
+      github.event_name == 'push' && (
+        github.ref_name == 'staging' ||
+        startsWith(github.ref_name, 'release/')
+      )
+
+    steps:
+      - name: Checkout GitOps repo
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ env.GITOPS_REPO }}
+          token: ${{ secrets.GITOPS_REPO_TOKEN }}
+          path: gitops
+
+      - name: Install yq
+        uses: mikefarah/yq@v4.44.3
+
+      - name: Update staging image digest
+        shell: bash
+        run: |
+          cd gitops
+          yq -i '.image.repository = "${{ env.IMAGE_NAME }}"' ${{ env.GITOPS_STAGING_FILE }}
+          yq -i '.image.tag = "${{ needs.docker.outputs.image_tag }}"' ${{ env.GITOPS_STAGING_FILE }}
+          yq -i '.image.digest = "${{ needs.docker.outputs.image_digest }}"' ${{ env.GITOPS_STAGING_FILE }}
+
+      - name: Commit and push staging changes
+        shell: bash
+        run: |
+          cd gitops
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add ${{ env.GITOPS_STAGING_FILE }}
+          git commit -m "Deploy cap-app ${{ needs.docker.outputs.image_tag }} to staging" || echo "No changes to commit"
+          git push
+
+  # ==========================================================
+  # 8. UPDATE GITOPS FOR PRODUCTION
+  # Main + hotfix branches
+  # Protected via GitHub Environment approvals
+  # ==========================================================
+  update-gitops-prod:
+    name: Update GitOps Repo (Production)
+    # runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, docker, vps]
+    needs: docker
+    environment:
+      name: production
+    if: |
+      github.event_name == 'push' && (
+        github.ref_name == 'main' ||
+        startsWith(github.ref_name, 'hotfix/')
+      )
+
+    steps:
+      - name: Checkout GitOps repo
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ env.GITOPS_REPO }}
+          token: ${{ secrets.GITOPS_REPO_TOKEN }}
+          path: gitops
+
+      - name: Install yq
+        uses: mikefarah/yq@v4.44.3
+
+      - name: Update production image digest
+        shell: bash
+        run: |
+          cd gitops
+          yq -i '.image.repository = "${{ env.IMAGE_NAME }}"' ${{ env.GITOPS_PROD_FILE }}
+          yq -i '.image.tag = "${{ needs.docker.outputs.image_tag }}"' ${{ env.GITOPS_PROD_FILE }}
+          yq -i '.image.digest = "${{ needs.docker.outputs.image_digest }}"' ${{ env.GITOPS_PROD_FILE }}
+
+      - name: Commit and push production changes
+        shell: bash
+        run: |
+          cd gitops
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add ${{ env.GITOPS_PROD_FILE }}
+          git commit -m "Deploy cap-app ${{ needs.docker.outputs.image_tag }} to production" || echo "No changes to commit"
+          git push

@@ -1,0 +1,125 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#1f4e79', 'primaryTextColor': '#fff', 'primaryBorderColor': '#1f4e79', 'lineColor': '#4fc3f7', 'secondaryColor': '#e74c3c', 'tertiaryColor': '#f39c12'}}}%%
+flowchart TB
+    subgraph PHASE1["🔴 PHASE 1: COMPLIANCE (Weeks 1-8)"]
+        direction TB
+        A1[/"🚀 START"/]
+        
+        A1 --> B1["Open Item Fix<br/>4 days | FICO"]
+        A1 --> B2["PAYE Calculation Fix<br/>4 days | HCM"]
+        A1 --> B3["E-TIMS Integration<br/>21 days | ABAP"]
+        
+        B1 --> C1["Bank Reconciliation<br/>12 days | FICO"]
+        B2 --> C2["Retro Accounting Fix<br/>6 days | HCM"]
+        A1 --> C3["WHT Automation<br/>8 days | FICO"]
+        
+        C2 --> D1["P9A Form Custom<br/>7 days | ABAP"]
+        B2 --> D1
+        
+        C1 --> M1{{"✅ Phase 1 Complete<br/>Compliance Secured"}}
+        B3 --> M1
+        C3 --> M1
+        D1 --> M1
+    end
+    
+    subgraph PHASE2["🟠 PHASE 2: CASH FLOW (Weeks 9-18)"]
+        direction TB
+        M1 --> E1["PR Approval Routing<br/>6 days | MM"]
+        M1 --> E2["Host to Host Bank<br/>33 days | ABAP"]
+        M1 --> E3["MPESA Integration<br/>33 days | ABAP"]
+        
+        E1 --> F1["PO Approval Routing<br/>5 days | MM"]
+        E2 --> F2["Payment Authorization<br/>9 days | FICO"]
+        
+        M1 --> G1["Invoice Auto-Send<br/>7 days | ABAP"]
+        M1 --> G2["Customer MD Cleanup<br/>6 days | SD"]
+        F1 --> G3["Vendor MD Cleanup<br/>6 days | MM"]
+        
+        M1 --> H1["Absenteeism Activation<br/>6 days | HCM"]
+        H1 --> H2["Leave Management Fix<br/>4 days | HCM"]
+        
+        F2 --> M2{{"✅ Phase 2 Complete<br/>Cash Flow Optimized"}}
+        E3 --> M2
+        G1 --> M2
+        G2 --> M2
+        G3 --> M2
+        H2 --> M2
+    end
+    
+    subgraph PHASE3["🟡 PHASE 3: OPTIMIZATION (Weeks 19-32)"]
+        direction TB
+        M2 --> I1["E-Signature PRs<br/>8 days | ABAP"]
+        M2 --> I2["RFQ Tool<br/>12 days | ABAP"]
+        
+        I2 --> J1["ZQUOTE/PCT<br/>8 days | ABAP"]
+        I1 --> J2["E-Signature POs<br/>7 days | ABAP"]
+        
+        M2 --> K1["Funds Management<br/>35 days | FICO"]
+        M2 --> K2["Closing Cockpit<br/>16 days | FICO"]
+        M2 --> K3["Management Reports BI<br/>50 days | BW"]
+        
+        M2 --> L1["Biometric Integration<br/>13 days | ABAP"]
+        L1 --> L2["Online Leave App<br/>15 days | ABAP"]
+        
+        J1 --> M3{{"✅ Phase 3 Complete<br/>75% Automated"}}
+        J2 --> M3
+        K1 --> M3
+        K2 --> M3
+        K3 --> M3
+        L2 --> M3
+    end
+    
+    subgraph PHASE4["🟢 PHASE 4: ENHANCEMENT (Weeks 33-44)"]
+        direction TB
+        M3 --> N1["PM Full Module<br/>125 days | PM"]
+        M3 --> N2["Project System<br/>70 days | FICO"]
+        M3 --> N3["Advanced Reports<br/>10 days | ABAP"]
+        
+        N1 --> M4{{"🏆 PROJECT COMPLETE"}}
+        N2 --> M4
+        N3 --> M4
+    end
+    
+    %% Styling
+    style A1 fill:#4fc3f7,stroke:#1f4e79,color:#000
+    style M1 fill:#27ae60,stroke:#1f4e79,color:#fff
+    style M2 fill:#27ae60,stroke:#1f4e79,color:#fff
+    style M3 fill:#27ae60,stroke:#1f4e79,color:#fff
+    style M4 fill:#f39c12,stroke:#1f4e79,color:#000
+    
+    style B1 fill:#c0392b,stroke:#922b21,color:#fff
+    style B2 fill:#c0392b,stroke:#922b21,color:#fff
+    style B3 fill:#c0392b,stroke:#922b21,color:#fff
+    style C1 fill:#c0392b,stroke:#922b21,color:#fff
+    style C2 fill:#c0392b,stroke:#922b21,color:#fff
+    style C3 fill:#c0392b,stroke:#922b21,color:#fff
+    style D1 fill:#c0392b,stroke:#922b21,color:#fff
+    
+    style E1 fill:#e67e22,stroke:#d35400,color:#fff
+    style E2 fill:#e67e22,stroke:#d35400,color:#fff
+    style E3 fill:#e67e22,stroke:#d35400,color:#fff
+    style F1 fill:#e67e22,stroke:#d35400,color:#fff
+    style F2 fill:#e67e22,stroke:#d35400,color:#fff
+    style G1 fill:#e67e22,stroke:#d35400,color:#fff
+    style G2 fill:#e67e22,stroke:#d35400,color:#fff
+    style G3 fill:#e67e22,stroke:#d35400,color:#fff
+    style H1 fill:#e67e22,stroke:#d35400,color:#fff
+    style H2 fill:#e67e22,stroke:#d35400,color:#fff
+    
+    style I1 fill:#f1c40f,stroke:#f39c12,color:#000
+    style I2 fill:#f1c40f,stroke:#f39c12,color:#000
+    style J1 fill:#f1c40f,stroke:#f39c12,color:#000
+    style J2 fill:#f1c40f,stroke:#f39c12,color:#000
+    style K1 fill:#f1c40f,stroke:#f39c12,color:#000
+    style K2 fill:#f1c40f,stroke:#f39c12,color:#000
+    style K3 fill:#f1c40f,stroke:#f39c12,color:#000
+    style L1 fill:#f1c40f,stroke:#f39c12,color:#000
+    style L2 fill:#f1c40f,stroke:#f39c12,color:#000
+    
+    style N1 fill:#2ecc71,stroke:#27ae60,color:#fff
+    style N2 fill:#2ecc71,stroke:#27ae60,color:#fff
+    style N3 fill:#2ecc71,stroke:#27ae60,color:#fff
+    
+    style PHASE1 fill:#ffebee,stroke:#c0392b
+    style PHASE2 fill:#fff3e0,stroke:#e67e22
+    style PHASE3 fill:#fffde7,stroke:#f39c12
+    style PHASE4 fill:#e8f5e9,stroke:#27ae60

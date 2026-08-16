@@ -1,0 +1,283 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.root{padding:1.5rem 0;font-family:var(--font-sans)}
+h1{font-size:22px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px}
+.subtitle{font-size:13px;color:var(--color-text-secondary);margin-bottom:1.5rem}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:8px}
+.prog-label{font-size:13px;color:var(--color-text-secondary)}
+.prog-label span{font-weight:500;color:var(--color-text-primary)}
+.prog-track{height:5px;background:var(--color-background-secondary);border-radius:3px;margin-bottom:1.5rem}
+.prog-fill{height:100%;border-radius:3px;background:#1D9E75;transition:width .3s}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{padding:7px 16px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);font-size:13px;cursor:pointer;font-family:var(--font-sans);transition:background .15s}
+.btn:hover{background:var(--color-background-secondary)}
+.btn.primary{background:#0F6E56;color:#fff;border-color:transparent}
+.btn.primary:hover{background:#085041}
+.section{margin-bottom:1.5rem;border-radius:var(--border-radius-lg);overflow:hidden;border:0.5px solid var(--color-border-tertiary)}
+.sec-head{padding:10px 16px;display:flex;align-items:center;gap:10px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.sec-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;flex-shrink:0}
+.sec-title{font-size:14px;font-weight:500;color:var(--color-text-primary);flex:1}
+.sec-badge{font-size:11px;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.sec-count{font-size:12px;color:var(--color-text-tertiary);margin-left:4px}
+.item{padding:14px 16px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.item:last-child{border-bottom:none}
+.item-q{font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:5px}
+.item-hint{font-size:12px;color:var(--color-text-secondary);margin-bottom:10px;line-height:1.5}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.opt{padding:5px 12px;border-radius:20px;border:0.5px solid var(--color-border-secondary);font-size:12px;cursor:pointer;background:var(--color-background-primary);color:var(--color-text-primary);transition:all .15s;user-select:none}
+.opt:hover{background:var(--color-background-secondary)}
+.note-row{display:flex;align-items:center;gap:8px}
+.note-lbl{font-size:11px;color:var(--color-text-tertiary);white-space:nowrap}
+.note-inp{flex:1;font-size:12px;padding:5px 10px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);color:var(--color-text-primary);font-family:var(--font-sans)}
+.note-inp:focus{outline:none;border-color:var(--color-border-primary)}
+.summary{margin-top:1.5rem;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;display:none}
+.summary.show{display:block}
+.sum-head{padding:10px 16px;background:var(--color-background-secondary);border-bottom:0.5px solid var(--color-border-tertiary);font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.sum-sec{padding:12px 16px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.sum-sec:last-child{border-bottom:none}
+.sum-sec-title{font-size:12px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.sum-row{display:flex;gap:12px;padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:13px}
+.sum-row:last-child{border-bottom:none}
+.sum-q{color:var(--color-text-secondary);flex:1;min-width:0}
+.sum-a{font-weight:500;color:var(--color-text-primary);text-align:right;flex-shrink:0;max-width:55%}
+.sum-a.none{color:var(--color-text-tertiary);font-style:italic;font-weight:400}
+.sum-note{font-size:11px;color:var(--color-text-secondary)}
+</style>
+
+<div class="root">
+<h1>Coding Standards — Team Decision Checklist</h1>
+<p class="subtitle">Wone-ITSM · CAP Node.js + React · Go through each item together and select your team decision</p>
+
+<div class="topbar">
+  <p class="prog-label"><span id="prog-done">0</span> of <span id="prog-total">0</span> decided</p>
+  <div class="actions">
+    <button class="btn" onclick="resetAll()">Reset</button>
+    <button class="btn" onclick="showSummary()">View summary</button>
+    <button class="btn primary" onclick="downloadTxt()">Download .txt</button>
+  </div>
+</div>
+<div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+
+<div id="root"></div>
+<div class="summary" id="summary">
+  <div class="sum-head">Decisions Summary</div>
+  <div id="sum-body"></div>
+</div>
+</div>
+
+<script>
+const SECTIONS = [
+  {
+    id:'fmt', title:'Code Formatting', badge:'Prettier', badgeColor:'#E1F5EE', badgeText:'#0F6E56', iconBg:'#E1F5EE', iconText:'#0F6E56', icon:'P',
+    items:[
+      {id:'indent', q:'Indentation style', hint:'2 spaces is the Node.js/React community standard. 4 is common in enterprise Java teams crossing over.', opts:['2 spaces','4 spaces','Tabs']},
+      {id:'quotes', q:'String quotes', hint:'Single quotes are dominant in JS/Node. Double quotes align with JSON. Pick one and never mix.', opts:['Single quotes','Double quotes']},
+      {id:'semi', q:'Semicolons', hint:'No-semicolon style relies on ASI which can produce subtle bugs — especially in AI-generated code pasted without review.', opts:['Always use semicolons','No semicolons']},
+      {id:'linelen', q:'Maximum line length', hint:'Shorter lines are friendlier in split-screen code review. 100 is a practical middle ground for CAP handlers.', opts:['80 chars','100 chars','120 chars','No limit']},
+      {id:'trailing', q:'Trailing commas in arrays/objects', hint:'Trailing commas produce cleaner Git diffs when adding new properties — one changed line instead of two.', opts:['Always (ES5+)','Never']},
+      {id:'eol', q:'End of file newline', hint:'Unix convention. Most linters and Git configs expect this. Avoids "No newline at end of file" diff noise.', opts:['Always add newline','No rule']},
+    ]
+  },
+  {
+    id:'style', title:'Code Style', badge:'ESLint', badgeColor:'#E6F1FB', badgeText:'#185FA5', iconBg:'#E6F1FB', iconText:'#185FA5', icon:'E',
+    items:[
+      {id:'console', q:'console.log in committed code', hint:'AI agents leave console.log everywhere. Blocking it forces developers to clean up before committing.', opts:['Block all console.*','Allow console.warn/error only','Allow all']},
+      {id:'unused', q:'Unused variables and imports', hint:'AI-generated code often imports things it never uses. Block as error, not just a warning.', opts:['Block as error','Warn only','Allow']},
+      {id:'asyncstyle', q:'Async pattern', hint:'Mixing async/await and .then() chains in the same codebase is a classic AI code smell.', opts:['async/await only','Promises (.then) allowed','No preference']},
+      {id:'arrowfn', q:'Function declaration style', hint:'Arrow functions for callbacks and handlers is the modern standard in CAP Node.js services.', opts:['Arrow functions preferred','Named functions preferred','No preference']},
+      {id:'stricteq', q:'Equality checks', hint:'=== prevents type coercion bugs that are hard to catch in PR reviews.', opts:['=== always (no ==)','== allowed','No rule']},
+      {id:'complexity', q:'Maximum cyclomatic complexity per function', hint:'Catches over-complex AI-generated functions before they enter the codebase.', opts:['Max 5','Max 10','Max 15','No rule']},
+    ]
+  },
+  {
+    id:'naming', title:'Naming Conventions', badge:'ESLint + Review', badgeColor:'#EEEDFE', badgeText:'#534AB7', iconBg:'#EEEDFE', iconText:'#534AB7', icon:'N',
+    items:[
+      {id:'varname', q:'Variable and function naming', hint:'camelCase is universal in JS. Any deviation is almost always AI-generated code copied from Python or Java.', opts:['camelCase strictly','camelCase with exceptions']},
+      {id:'classname', q:'Class and React component naming', hint:'PascalCase is universal for classes and React components. No exceptions.', opts:['PascalCase strictly','PascalCase with exceptions']},
+      {id:'constname', q:'Constants naming', hint:'UPPER_SNAKE_CASE signals immutability to readers and makes constants visually distinct.', opts:['UPPER_SNAKE_CASE','camelCase (same as vars)','No rule']},
+      {id:'filenames', q:'File naming convention', hint:'Pick one and enforce it. Mixed file naming in a folder is one of the most visible signs of an inconsistent codebase.', opts:['kebab-case','camelCase','PascalCase for components, kebab for rest']},
+      {id:'shortnames', q:'Minimum variable name length', hint:'AI often generates single-letter names outside loops (r, d, x) which destroy readability months later.', opts:['Min 2 chars (except i,j,k)','Min 3 chars','No rule']},
+      {id:'boolprefix', q:'Boolean variable naming prefix', hint:'is/has/can prefix makes boolean intent immediately obvious without reading the logic.', opts:['Require is/has/can prefix','Recommend only','No rule']},
+    ]
+  },
+  {
+    id:'comments', title:'Comment Policy', badge:'Code Review', badgeColor:'#FAEEDA', badgeText:'#854F0B', iconBg:'#FAEEDA', iconText:'#854F0B', icon:'C',
+    items:[
+      {id:'whentocmt', q:'When should code be commented?', hint:'AI over-comments obvious lines and under-comments complex logic. Defining the bar explicitly solves both problems.', opts:['Only non-obvious logic','All exported functions (JSDoc)','JSDoc exports + inline for complex logic','Minimal — code is self-documenting']},
+      {id:'todos', q:'TODO / FIXME comments in committed code', hint:'TODOs pile up silently. Requiring a YouTrack ticket reference creates accountability.', opts:['Block all TODO/FIXME','Allow with ticket ref (ITS-123)','Allow freely']},
+      {id:'emojis', q:'Emojis in code and comments', hint:'Most common in AI-generated code. Looks informal in an enterprise product going through SAP ARC.', opts:['Block all emojis','Allow in comments only','Allow freely']},
+      {id:'deadcode', q:'Commented-out code blocks', hint:'AI often comments out old code instead of deleting it. Git history exists for a reason.', opts:['Block (delete, do not comment out)','Warn only','Allow']},
+    ]
+  },
+  {
+    id:'imports', title:'Imports & Exports', badge:'ESLint', badgeColor:'#E6F1FB', badgeText:'#185FA5', iconBg:'#E6F1FB', iconText:'#185FA5', icon:'I',
+    items:[
+      {id:'importorder', q:'Import statement ordering', hint:'Consistent import ordering (node built-ins → npm → internal) reduces merge conflicts in heavily edited files.', opts:['Enforce order (built-in, npm, internal)','Alphabetical within groups','No rule']},
+      {id:'exportstyle', q:'Default vs named exports', hint:'Named exports are easier to refactor and more traceable. Default exports cause aliasing inconsistency across files.', opts:['Named exports only','Default exports allowed','No preference']},
+      {id:'barrelling', q:'Barrel files (index.js re-exports)', hint:'Barrel files simplify imports but can create circular dependency issues in CAP services if overused.', opts:['Allowed with care','Avoid barrel files','No rule']},
+    ]
+  },
+  {
+    id:'testing', title:'Testing Standards', badge:'Convention', badgeColor:'#EEEDFE', badgeText:'#534AB7', iconBg:'#EEEDFE', iconText:'#534AB7', icon:'T',
+    items:[
+      {id:'testframework', q:'Testing framework', hint:'Jest is the standard for CAP Node.js. @sap/cds/test provides CAP-specific test helpers.', opts:['Jest','Mocha + Chai','No testing standard yet']},
+      {id:'testlocation', q:'Test file location', hint:'Co-located tests (__tests__ beside source) are easier to find. Separate /test folder keeps source clean.', opts:['Co-located (__tests__ folder)','Separate /test directory','No rule']},
+      {id:'testnaming', q:'Test file naming convention', hint:'Consistent naming makes it obvious which file is a test without opening it.', opts:['*.test.js','*.spec.js','No rule']},
+      {id:'coverage', q:'Minimum test coverage target', hint:'70% is a realistic starting point for an associate team. 80%+ is aspirational for Phase 1.', opts:['70% minimum','80% minimum','No coverage target yet']},
+    ]
+  },
+  {
+    id:'structure', title:'Folder & Project Structure', badge:'Architecture', badgeColor:'#FAEEDA', badgeText:'#854F0B', iconBg:'#FAEEDA', iconText:'#854F0B', icon:'F',
+    items:[
+      {id:'capstructure', q:'CAP service handler organisation', hint:'Flat single-file handlers become unmaintainable fast. One file per entity is the cleanest approach.', opts:['One handler file per entity','Group by operation type','Flat single service file']},
+      {id:'utilslocation', q:'Shared utilities location', hint:'A clear /utils or /lib folder prevents utility functions from being duplicated across service handlers.', opts:['/utils folder','lib/ folder','Inline (no shared utils)']},
+      {id:'configaccess', q:'Environment config and secrets access', hint:'Direct process.env access scattered across files is a maintenance and security problem.', opts:['Central config module only','process.env allowed anywhere','@sap/xsenv only','Central module + xsenv']},
+    ]
+  },
+  {
+    id:'api', title:'API & Error Standards', badge:'Architecture', badgeColor:'#FAEEDA', badgeText:'#854F0B', iconBg:'#FAEEDA', iconText:'#854F0B', icon:'A',
+    items:[
+      {id:'errorhandle', q:'Error handling pattern in CAP handlers', hint:'Inconsistent error handling is the silent killer in CAP services. Pick one pattern and document it.', opts:['try/catch everywhere','Central error middleware only','try/catch + central middleware']},
+      {id:'errorshape', q:'Error response shape', hint:'A consistent error shape means frontend developers can write one error handler for the entire app.', opts:['{ code, message, details }','OData standard error format','No standard yet']},
+      {id:'logging', q:'Application logging library', hint:'console.log is banned — so what replaces it? Pick a proper logger with log levels.', opts:['winston','pino','@sap/logging','No standard yet']},
+      {id:'loglevel', q:'Default log level in production', hint:'Warn or error only in production prevents log flooding in BTP. Debug stays local.', opts:['error only','warn + error','info + warn + error']},
+    ]
+  },
+  {
+    id:'security', title:'Security Rules', badge:'ESLint + Review', badgeColor:'#FCEBEB', badgeText:'#A32D2D', iconBg:'#FCEBEB', iconText:'#A32D2D', icon:'S',
+    items:[
+      {id:'noeval', q:'eval() and Function() constructor', hint:'eval() is a critical security vulnerability. Zero tolerance.', opts:['Block completely','Warn only','No rule']},
+      {id:'secrets', q:'Hardcoded secrets, keys, or passwords', hint:'AI-generated code sometimes includes placeholder credentials that get committed. Block at lint level.', opts:['Block via ESLint rule','Block via pre-commit secret scanner','Manual review only']},
+      {id:'sqlinjection', q:'Raw SQL or dynamic query construction', hint:'In CAP, always use CQL/CDS query builders. Direct SQL string concatenation is a security risk.', opts:['Block raw SQL (CQL only)','Warn on raw SQL','No rule']},
+    ]
+  },
+  {
+    id:'git', title:'Git Conventions', badge:'Husky', badgeColor:'#9FE1CB', badgeText:'#085041', iconBg:'#E1F5EE', iconText:'#0F6E56', icon:'G',
+    items:[
+      {id:'commitformat', q:'Commit message format', hint:'Conventional Commits enables automatic changelogs and integrates cleanly with YouTrack ticket references.', opts:['Conventional Commits (feat:, fix:, chore:)','Ticket prefix (ITS-123: message)','Free text']},
+      {id:'branchname', q:'Branch naming convention', hint:'Consistent branch names make it trivial to trace a branch back to its YouTrack ticket.', opts:['feature/ITS-123-short-desc','ITS-123-short-desc','type/short-desc','Free naming']},
+      {id:'deps', q:'Who can add new npm dependencies?', hint:'Uncontrolled dependency additions are a security and compliance risk — especially relevant for SAP ARC review.', opts:['Any developer, no approval','SA approval required','Team consensus required']},
+      {id:'lockfile', q:'Package lock file policy', hint:'package-lock.json must be committed and kept consistent across all developers.', opts:['Always commit package-lock.json','Gitignore it','No rule']},
+    ]
+  }
+];
+
+let decisions={}, notes={};
+
+function totalItems(){return SECTIONS.reduce((a,s)=>a+s.items.length,0)}
+function decidedCount(){return Object.keys(decisions).length}
+
+function updateProgress(){
+  const t=totalItems(), d=decidedCount();
+  document.getElementById('prog-done').textContent=d;
+  document.getElementById('prog-total').textContent=t;
+  document.getElementById('prog-fill').style.width=Math.round(d/t*100)+'%';
+}
+
+function selectOpt(itemId, val, el){
+  decisions[itemId]=val;
+  el.closest('.opts').querySelectorAll('.opt').forEach(o=>{
+    o.style.background='';o.style.color='';o.style.borderColor='';o.style.fontWeight='';
+  });
+  el.style.background='#0F6E56';el.style.color='#fff';el.style.borderColor='transparent';el.style.fontWeight='500';
+  updateProgress();
+}
+
+function render(){
+  const root=document.getElementById('root');
+  SECTIONS.forEach(sec=>{
+    const div=document.createElement('div');
+    div.className='section';
+    let h=`<div class="sec-head" style="background:${sec.iconBg}22">
+      <div class="sec-icon" style="background:${sec.iconBg};color:${sec.iconText}">${sec.icon}</div>
+      <span class="sec-title">${sec.title}</span>
+      <span class="sec-badge" style="background:${sec.badgeColor};color:${sec.badgeText}">${sec.badge}</span>
+      <span class="sec-count">${sec.items.length} items</span>
+    </div>`;
+    sec.items.forEach(item=>{
+      h+=`<div class="item">
+        <p class="item-q">${item.q}</p>
+        <p class="item-hint">${item.hint}</p>
+        <div class="opts">`;
+      item.opts.forEach(o=>{
+        h+=`<span class="opt" onclick="selectOpt('${item.id}','${o.replace(/'/g,"\\'")}',this)">${o}</span>`;
+      });
+      h+=`</div>
+        <div class="note-row">
+          <span class="note-lbl">Note:</span>
+          <input class="note-inp" placeholder="Team note or exception..." oninput="notes['${item.id}']=this.value">
+        </div>
+      </div>`;
+    });
+    div.innerHTML=h;
+    root.appendChild(div);
+  });
+  document.getElementById('prog-total').textContent=totalItems();
+}
+
+function resetAll(){
+  decisions={};notes={};
+  document.querySelectorAll('.opt').forEach(o=>{
+    o.style.background='';o.style.color='';o.style.borderColor='';o.style.fontWeight='';
+  });
+  document.querySelectorAll('.note-inp').forEach(i=>i.value='');
+  document.getElementById('summary').classList.remove('show');
+  updateProgress();
+}
+
+function showSummary(){
+  const box=document.getElementById('summary');
+  const body=document.getElementById('sum-body');
+  let html='';
+  SECTIONS.forEach(sec=>{
+    html+=`<div class="sum-sec"><p class="sum-sec-title">${sec.title}</p>`;
+    sec.items.forEach(item=>{
+      const d=decisions[item.id];
+      const n=notes[item.id];
+      html+=`<div class="sum-row">
+        <span class="sum-q">${item.q}</span>
+        <div style="text-align:right">
+          <div class="sum-a${d?'':' none'}">${d||'not decided'}</div>
+          ${n?`<div class="sum-note">${n}</div>`:''}
+        </div>
+      </div>`;
+    });
+    html+='</div>';
+  });
+  body.innerHTML=html;
+  box.classList.add('show');
+  box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function downloadTxt(){
+  const now=new Date();
+  const date=now.toISOString().split('T')[0];
+  let txt=`WONE-ITSM — CODING STANDARDS DECISION RECORD\n`;
+  txt+=`Generated: ${date}\n`;
+  txt+=`Team decisions: ${decidedCount()} of ${totalItems()}\n`;
+  txt+=`${'='.repeat(60)}\n\n`;
+  SECTIONS.forEach(sec=>{
+    txt+=`${sec.title.toUpperCase()}\n${'-'.repeat(sec.title.length)}\n`;
+    txt+=`Enforced via: ${sec.badge}\n\n`;
+    sec.items.forEach(item=>{
+      const d=decisions[item.id];
+      const n=notes[item.id];
+      txt+=`Q: ${item.q}\n`;
+      txt+=`Decision: ${d||'[NOT DECIDED]'}\n`;
+      if(n) txt+=`Note: ${n}\n`;
+      txt+='\n';
+    });
+    txt+='\n';
+  });
+  txt+=`${'='.repeat(60)}\n`;
+  txt+=`Generated by Wone-ITSM Coding Standards Checklist\n`;
+  const blob=new Blob([txt],{type:'text/plain'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`wone-itsm-coding-standards-${date}.txt`;
+  a.click();
+}
+
+render();
+</script>

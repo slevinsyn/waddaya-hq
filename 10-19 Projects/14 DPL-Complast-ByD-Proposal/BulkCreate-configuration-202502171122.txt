@@ -1,0 +1,97 @@
+{
+  "config.version" : "2.0",
+  "config.project.from.csv" : "false",
+  "config.encoding" : "UTF-8",
+  "config.file.id" : "441c6760-2dc8-4e4c-883a-5920a5e46b94",
+  "config.email.suffix" : "@",
+  "config.file.name" : "TasksLists - Sheet1 (3).csv",
+  "config.field.mappings" : {
+    "Issue Type" : {
+      "jira.field" : "issuetype",
+      "userChanged" : "false",
+      "manualMapping" : "true"
+    },
+    "Description" : {
+      "jira.field" : "description",
+      "userChanged" : "false",
+      "manualMapping" : "true"
+    },
+    "Priority" : {
+      "jira.field" : "priority",
+      "userChanged" : "false",
+      "manualMapping" : "false"
+    },
+    "Deadline" : {
+      "jira.field" : "duedate",
+      "userChanged" : "false",
+      "manualMapping" : "true"
+    },
+    "Summary" : {
+      "jira.field" : "summary",
+      "userChanged" : "false",
+      "manualMapping" : "true"
+    },
+    "Resources" : {
+      "userChanged" : "false",
+      "manualMapping" : "true",
+      "existing.custom.field" : "10048"
+    },
+    "Module" : {
+      "jira.field" : "labels",
+      "userChanged" : "false",
+      "manualMapping" : "true"
+    }
+  },
+  "config.csv.file.id" : null,
+  "config.value.mappings" : {
+    "Issue Type" : {
+      "Task" : "10010"
+    },
+    "Description" : {
+      "To ensure accurate identification of products belonging to specific customers during material transfers, especially when product descriptions are identical, develop a mapping process. This process can involve using unique identifiers such as batch numbers, serial numbers, or specific customer-product codes" : "To ensure accurate identification of products belonging to specific customers during material transfers, especially when product descriptions are identical, develop a mapping process. This process can involve using unique identifiers such as batch numbers, serial numbers, or specific customer-product codes",
+      "Barcode printing from SAP." : "Barcode printing from SAP.",
+      "Special box types to be defined for creating job cards" : "Special box types to be defined for creating job cards",
+      "Create a location QA01 and make it default for all material from customer returns and wastes" : "Create a location QA01 and make it default for all material from customer returns and wastes",
+      "Disallow over supply from the original sales order quantity" : "Disallow over supply from the original sales order quantity",
+      "We currently have only one storage location for Eng/RM store. Some items are stored in Timsales (Starch and Starch Water Proofing Agent) We can create Timsales as storage locations for RM stores. This will help us in stock traceability." : "We currently have only one storage location for Eng/RM store. Some items are stored in Timsales (Starch and Starch Water Proofing Agent) We can create Timsales as storage locations for RM stores. This will help us in stock traceability.",
+      "Singing Authority to be added" : "Singing Authority to be added",
+      "Need to be updated - Required more fields (like - Payment terms, Delivery terms & Etc.,)" : "Need to be updated - Required more fields (like - Payment terms, Delivery terms & Etc.,)",
+      "All vendors required to be updated (Mail ID & Phone Number, Contact person)" : "All vendors required to be updated (Mail ID & Phone Number, Contact person)"
+    },
+    "Deadline" : {
+      "15-03-2025" : "15-03-2025"
+    },
+    "Summary" : {
+      "Develop Customer Product Mapping Process" : "Develop Customer Product Mapping Process",
+      "Create 'QA01' Location for Returns & Wastes" : "Create 'QA01' Location for Returns & Wastes",
+      "Implement Barcode Printing in SAP" : "Implement Barcode Printing in SAP",
+      "Enhance SAP Fields for Payment & Delivery Terms" : "Enhance SAP Fields for Payment & Delivery Terms",
+      "Define Special Box Types for Job Cards" : "Define Special Box Types for Job Cards",
+      "Create 'Timsales' Storage Location for RM Stores" : "Create 'Timsales' Storage Location for RM Stores",
+      "Configure SAP to Prevent Oversupply" : "Configure SAP to Prevent Oversupply",
+      "Add Singing Authority in SAP" : "Add Singing Authority in SAP",
+      "Update All Vendor Contact Details" : "Update All Vendor Contact Details"
+    },
+    "Resources" : {
+      "Guramrit Singh / priyanka mehra" : "Guramrit Singh / priyanka mehra",
+      "Sidharth yadav" : "Sidharth yadav",
+      "Priyanka mehra" : "Priyanka mehra"
+    },
+    "Module" : {
+      "Supply Chain (WM)" : "Supply Chain (WM)",
+      "Sales and Marketing" : "Sales and Marketing",
+      "Supply Chain (MM)" : "Supply Chain (MM)",
+      "Production and Planning" : "Production and Planning"
+    }
+  },
+  "config.delimiter" : ",",
+  "config.project" : {
+    "project.type" : null,
+    "project.key" : "DS",
+    "project.description" : null,
+    "project.url" : null,
+    "project.name" : "DPL-Support",
+    "project.lead" : "58dde20f-b21d-4c79-b0dc-4b0314c1dd55"
+  },
+  "config.date.format" : "dd-MM-yyyy"
+}

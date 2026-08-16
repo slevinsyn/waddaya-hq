@@ -1,0 +1,31 @@
+customer : Super Micro Computer Inc
+
+
+SID : DR1
+DBSID : DH4	
+CID : UOO
+ 
+Uesr : DDIC
+Password :80~-Jtu3rEU&eyo
+ 
+Tenant DB
+User : System
+Password :Baker@1234567890
+ 
+ 
+User : SAPHANADB
+Password :LyjpvrPY0zjKp975u7Fi
+ 
+SYSTEMDB
+User : System
+Pasword : F5[3kp+7b%bH=dnN7Y-Mq=qUk2rxXJ
+ 
+ 
+User : 	DR1ADM
+Password : t#E4HyrT7RG[s4GEWqlXJ1uuEe-p]9
+ 
+User : DH4ADM
+Password : -nJK]G9n#Lks4SfW5#k1my9d_GUhd9
+
+
+

@@ -1,0 +1,46 @@
+{
+  "metadata" : {
+    "generated_at" : "2026-04-09T12:11:30.594Z[Etc/UTC]"
+  },
+  "files" : [ {
+    "uniqueIdentifier" : "8a998a88997b670601997f3a1ff429d0",
+    "filename" : "Migrate and Modernize on AWS: Campaign Guide (English)",
+    "url" : "https://static.ziftsolutions.com/files/8a998a88997b670601997f39131728be/Migrate_and_Modernize_on_AWS_Campaign_Guide.pdf"
+  }, {
+    "uniqueIdentifier" : "8a998a88997b670601997f3ce9352ba5",
+    "filename" : "Migrate and Modernize on AWS: Banners (English)",
+    "url" : "https://static.ziftsolutions.com/files/8a999360999fe3bf0199a22d74fc5ec4/Banner_Ads.zip"
+  }, {
+    "uniqueIdentifier" : "8a998a88997b670601997f420cd82f0d",
+    "filename" : "Migrate and Modernize on AWS: Social Kit (English)",
+    "url" : "https://static.ziftsolutions.com/files/8a999332997e5e0401997f40cdb67960/Social_Kit.zip"
+  }, {
+    "uniqueIdentifier" : "8a998a88997b670601997f4448d23013",
+    "filename" : "Migrate and Modernize on AWS: Copy Block (English)",
+    "url" : "https://static.ziftsolutions.com/files/8a999332997e5e0401997f4309467a31/Migrate_and_Modernize_on_AWS_Copy_Blocks.docx"
+  }, {
+    "uniqueIdentifier" : "8a998a88997b670601997f4712fc3056",
+    "filename" : "Migrate and Modernize on AWS: Case Study (English)",
+    "url" : "https://static.ziftsolutions.com/files/8a999332997e5e0401997f4657287b05/Case_Study.zip"
+  }, {
+    "uniqueIdentifier" : "8a998a88997b670601997f4b5b3832b1",
+    "filename" : "Migrate and Modernize on AWS: C2Go (English)",
+    "url" : "https://static.ziftsolutions.com/files/8a999360999fe3bf0199a22e55085f10/C2G_MM_1.zip"
+  }, {
+    "uniqueIdentifier" : "8a998a88997b670601997f4c9f173329",
+    "filename" : "Migrate and Modernize on AWS: DICO (English)",
+    "url" : "https://static.ziftsolutions.com/files/8a999360999fe3bf0199a23010f65f9b/DICO_MM_1.zip"
+  }, {
+    "uniqueIdentifier" : "8a998a88997b670601997f4e46d13350",
+    "filename" : "Migrate and Modernize on AWS: Webinar Deck (English)",
+    "url" : "https://static.ziftsolutions.com/files/8a999332997e5e0401997f4d845c7d93/Migrate_and_Modernize_on_AWS_Webinar_Deck.pptx"
+  }, {
+    "uniqueIdentifier" : "8a999332997e5e0401997f3f25bf786b",
+    "filename" : "Migrate and Modernize on AWS: Photography (English)",
+    "url" : "https://static.ziftsolutions.com/files/8a998a88997b670601997f3e48332ca5/Photography.zip"
+  }, {
+    "uniqueIdentifier" : "8a999332997e5e0401997f4886a27c20",
+    "filename" : "Migrate and Modernize on AWS: Solution Brief (English)",
+    "url" : "https://static.ziftsolutions.com/files/8a998a88997b670601997f480cf43132/Solution_Brief.zip"
+  } ]
+}

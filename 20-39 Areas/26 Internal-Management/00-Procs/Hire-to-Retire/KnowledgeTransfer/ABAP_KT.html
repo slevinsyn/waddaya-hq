@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The ABAP Knowledge Transfer Playbook</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F0F4F8;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .kpi-card {
+            background-color: #ffffff;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.1);
+        }
+        .flowchart-step {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            transition: background-color 0.3s;
+        }
+        .flowchart-arrow {
+            font-size: 2rem;
+            color: #94A3B8;
+            margin: 0 1rem;
+            transform: rotate(90deg);
+        }
+        @media (min-width: 768px) {
+            .flowchart-arrow {
+                transform: rotate(0deg);
+            }
+        }
+        .timeline-item {
+            position: relative;
+            padding-bottom: 2rem;
+            padding-left: 2.5rem;
+            border-left: 2px solid #CBD5E1;
+        }
+        .timeline-dot {
+            position: absolute;
+            left: -0.7rem;
+            top: 0;
+            height: 1.25rem;
+            width: 1.25rem;
+            border-radius: 9999px;
+            border-width: 3px;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <header class="bg-white shadow-md sticky top-0 z-10">
+        <div class="container mx-auto px-6 py-4">
+            <h1 class="text-3xl font-bold text-gray-900">The ABAP Knowledge Transfer Playbook</h1>
+            <p class="text-lg text-gray-600">A Visual Guide to Securing Mission-Critical Expertise</p>
+        </div>
+    </header>
+
+    <main class="container mx-auto p-6 md:p-8">
+
+        <section id="introduction" class="mb-12">
+            <div class="bg-white rounded-lg shadow-lg p-8 text-center">
+                <h2 class="text-4xl font-extrabold text-[#003F5C] mb-4">The Challenge: A Departing Expert</h2>
+                <p class="text-xl max-w-3xl mx-auto text-gray-700">
+                    When an ABAP consultant with 3 years of deep, system-specific knowledge resigns, it creates a significant risk. The goal is to systematically extract and preserve this expertise to ensure a seamless transition and accelerate the onboarding of their replacement. This infographic visualizes the strategic playbook to achieve that.
+                </p>
+            </div>
+        </section>
+
+        <section id="knowledge-types" class="mb-12">
+            <h2 class="text-3xl font-bold text-center mb-8">Part I: Deconstructing the Knowledge Universe</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <div class="kpi-card">
+                    <h3 class="text-2xl font-bold text-[#003F5C] mb-4">The Two Forms of Knowledge</h3>
+                    <p class="text-gray-600 mb-4">
+                        A successful transfer depends on understanding the two types of knowledge the employee possesses. Relying only on documentation fails to capture the most valuable expertise.
+                    </p>
+                    <div class="space-y-3">
+                        <div class="p-4 rounded-lg bg-blue-50 border border-blue-200">
+                            <h4 class="font-bold text-blue-800">Explicit Knowledge (The "What")</h4>
+                            <p class="text-blue-700">Easily documented: code, specs, user manuals.</p>
+                        </div>
+                        <div class="p-4 rounded-lg bg-purple-50 border border-purple-200">
+                            <h4 class="font-bold text-purple-800">Tacit Knowledge (The "Why" & "How")</h4>
+                            <p class="text-purple-700">Experience-based intuition, troubleshooting shortcuts, political context, and undocumented workarounds. This is the highest-risk knowledge to lose.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <h3 class="text-xl font-bold text-center mb-4 text-[#003F5C]">Value Distribution of Knowledge Types</h3>
+                    <div class="chart-container h-80 md:h-96">
+                        <canvas id="knowledgeTypesChart"></canvas>
+                    </div>
+                    <p class="text-center text-sm text-gray-500 mt-2">Tacit knowledge often represents the majority of an expert's true value and is the hardest to capture.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="ricefw" class="mb-12 bg-white rounded-lg shadow-lg p-8">
+            <h2 class="text-3xl font-bold text-center mb-2 text-[#003F5C]">The RICEFW Framework: A Blueprint for Discovery</h2>
+            <p class="text-lg text-center max-w-4xl mx-auto text-gray-600 mb-8">
+                To systematically catalog every custom object the consultant built or maintained, we use the industry-standard RICEFW framework. This ensures nothing is missed and allows for strategic prioritization.
+            </p>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6 text-center">
+                <div class="p-4 bg-[#003F5C] text-white rounded-lg shadow-md">
+                    <div class="text-4xl font-black">R</div>
+                    <div class="mt-2 font-semibold">Reports</div>
+                </div>
+                <div class="p-4 bg-[#4D648D] text-white rounded-lg shadow-md">
+                    <div class="text-4xl font-black">I</div>
+                    <div class="mt-2 font-semibold">Interfaces</div>
+                </div>
+                <div class="p-4 bg-[#28A745] text-white rounded-lg shadow-md">
+                    <div class="text-4xl font-black">C</div>
+                    <div class="mt-2 font-semibold">Conversions</div>
+                </div>
+                <div class="p-4 bg-[#D45087] text-white rounded-lg shadow-md">
+                    <div class="text-4xl font-black">E</div>
+                    <div class="mt-2 font-semibold">Enhancements</div>
+                </div>
+                <div class="p-4 bg-[#FF7C43] text-white rounded-lg shadow-md">
+                    <div class="text-4xl font-black">F</div>
+                    <div class="mt-2 font-semibold">Forms</div>
+                </div>
+                <div class="p-4 bg-[#FFA600] text-white rounded-lg shadow-md">
+                    <div class="text-4xl font-black">W</div>
+                    <div class="mt-2 font-semibold">Workflows</div>
+                </div>
+            </div>
+             <div class="mt-8">
+                <div class="kpi-card">
+                    <h3 class="text-xl font-bold text-center mb-4 text-[#003F5C]">Prioritizing by Risk and Complexity</h3>
+                     <p class="text-center text-gray-600 mb-4">Each RICEFW object is rated on two axes: Business Criticality and Knowledge Complexity. This creates a priority matrix, focusing effort on the most critical and least-documented items first.</p>
+                    <div class="chart-container h-80 md:h-96">
+                        <canvas id="ricefwPriorityChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="methods" class="mb-12">
+            <h2 class="text-3xl font-bold text-center mb-8">Part II: Strategic Knowledge Capture Methods</h2>
+             <p class="text-lg text-center max-w-4xl mx-auto text-gray-600 mb-8">
+                A multi-pronged approach is essential. The right method is chosen based on the type of knowledge and the RICEFW object's priority. The goal is to capture both the "what" and the "why".
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="kpi-card">
+                    <h3 class="text-xl font-bold text-center mb-4 text-[#003F5C]">Effectiveness of Transfer Methods</h3>
+                    <div class="chart-container h-80 md:h-96">
+                        <canvas id="methodsChart"></canvas>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                     <h3 class="text-2xl font-bold text-[#003F5C] mb-4">Key Techniques</h3>
+                    <ul class="space-y-3 text-gray-700">
+                        <li class="flex items-start"><span class="text-[#28A745] font-bold mr-2">✔</span> <div><strong class="text-gray-800">Storytelling & Recorded Walkthroughs:</strong> The expert narrates the history and challenges of high-priority objects. These recordings are permanent assets.</div></li>
+                        <li class="flex items-start"><span class="text-[#28A745] font-bold mr-2">✔</span> <div><strong class="text-gray-800">Paired Work & Shadowing:</strong> The successor observes the expert debugging live issues, capturing real-world troubleshooting intuition.</div></li>
+                        <li class="flex items-start"><span class="text-[#28A745] font-bold mr-2">✔</span> <div><strong class="text-gray-800">Structured Interviews:</strong> Using targeted questions to pull out undocumented "tribal knowledge" about system quirks and stakeholder preferences.</div></li>
+                        <li class="flex items-start"><span class="text-[#28A745] font-bold mr-2">✔</span> <div><strong class="text-gray-800">Developer's Journal:</strong> A daily log of problems and solutions, capturing the micro-decisions that formal documents miss.</div></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="action-plan" class="mb-12 bg-white rounded-lg shadow-lg p-8">
+            <h2 class="text-3xl font-bold text-center mb-8 text-[#003F5C]">Part III: The Phased Knowledge Transfer Action Plan</h2>
+            <div class="relative">
+                <div class="timeline-item">
+                    <div class="timeline-dot bg-[#003F5C] border-white"></div>
+                    <h3 class="text-xl font-bold text-[#003F5C]">Phase 1: Triage & Alignment (First 48 Hours)</h3>
+                    <p class="text-gray-600">Immediately establish a collaborative tone. The key deliverable is assigning the departing employee to complete the RICEFW Inventory Matrix. This provides the master checklist for the entire process.</p>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot bg-[#4D648D] border-white"></div>
+                    <h3 class="text-xl font-bold text-[#4D648D]">Phase 2: Systematic Elicitation (Weeks 1-2)</h3>
+                    <p class="text-gray-600">This is the core of the work. Proactively schedule time-blocked, non-cancellable sessions for recorded walkthroughs, shadowing, and documentation sprints, prioritized by the RICEFW matrix.</p>
+                </div>
+                <div class="timeline-item pb-0">
+                    <div class="timeline-dot bg-[#28A745] border-white"></div>
+                    <h3 class="text-xl font-bold text-[#28A745]">Phase 3: Validation & Handover (Final Week)</h3>
+                    <p class="text-gray-600">Focus shifts to validation. The successor "teaches back" what they've learned to confirm understanding. All assets are centralized in the repository, and a final offboarding checklist is signed.</p>
+                </div>
+            </div>
+        </section>
+        
+        <section id="repository" class="mb-12">
+             <h2 class="text-3xl font-bold text-center mb-8">Part IV & V: The Living Asset & Successful Onboarding</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="kpi-card">
+                    <h3 class="text-2xl font-bold text-[#003F5C] mb-4">Building the Onboarding Repository</h3>
+                    <p class="text-gray-600 mb-4">
+                        All captured knowledge is organized into a central, structured repository (e.g., Confluence, SharePoint). This is not a data dump; it's a curated library for the new hire.
+                    </p>
+                    <ul class="space-y-2 list-disc list-inside text-gray-700">
+                        <li>Welcome & Role Overview</li>
+                        <li>System Landscape & Dev Process</li>
+                        <li>RICEFW Object Library (with videos)</li>
+                        <li>Key Contacts & Stakeholder Guide</li>
+                        <li class="font-bold">The "Quirks & Workarounds" Bible</li>
+                        <li>Developer's Journal Archive</li>
+                    </ul>
+                </div>
+                 <div class="kpi-card">
+                    <h3 class="text-2xl font-bold text-[#003F5C] mb-4">The Repository-Driven 30-60-90 Day Plan</h3>
+                    <p class="text-gray-600 mb-4">
+                        The repository becomes the backbone of the new hire's onboarding, creating a measurable path to productivity.
+                    </p>
+                    <div class="space-y-4">
+                        <div class="flowchart-step bg-blue-50">
+                            <div class="text-2xl font-bold text-blue-600 w-16 text-center">30 Days</div>
+                            <div class="text-blue-800"><strong>Learn & Foundation:</strong> Review repository, perform supervised bug fixes.</div>
+                        </div>
+                        <div class="flowchart-step bg-green-50">
+                            <div class="text-2xl font-bold text-green-600 w-16 text-center">60 Days</div>
+                            <div class="text-green-800"><strong>Contribute & Integrate:</strong> Tackle medium-complexity tasks independently using the repository.</div>
+                        </div>
+                        <div class="flowchart-step bg-purple-50">
+                            <div class="text-2xl font-bold text-purple-600 w-16 text-center">90 Days</div>
+                            <div class="text-purple-800"><strong>Own & Improve:</strong> Become the go-to person for specific areas and proactively suggest improvements.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-gray-800 text-white mt-12 py-6">
+        <div class="container mx-auto px-6 text-center">
+            <p>&copy; 2025 Waddaya Solutions Pvt. Ltd.. Transforming a high-risk transition into a high-value asset.</p>
+        </div>
+    </footer>
+
+    <script>
+        function wrapLabel(str, maxWidth) {
+            if (str.length <= maxWidth) {
+                return str;
+            }
+            const words = str.split(' ');
+            let lines = [];
+            let currentLine = '';
+            words.forEach(word => {
+                if ((currentLine + ' ' + word).trim().length > maxWidth && currentLine.length > 0) {
+                    lines.push(currentLine);
+                    currentLine = word;
+                } else {
+                    currentLine = (currentLine + ' ' + word).trim();
+                }
+            });
+            if (currentLine.length > 0) {
+                lines.push(currentLine);
+            }
+            return lines;
+        }
+
+        const tooltipTitleCallback = (tooltipItems) => {
+            const item = tooltipItems[0];
+            let label = item.chart.data.labels[item.dataIndex];
+            if (Array.isArray(label)) {
+                return label.join(' ');
+            }
+            return label;
+        };
+        
+        const sharedTooltipOptions = {
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        title: tooltipTitleCallback
+                    }
+                }
+            }
+        };
+
+        const vibrantPalette = {
+            blue: '#003F5C',
+            purple: '#7A5195',
+            pink: '#D45087',
+            orange: '#FF7C43',
+            yellow: '#FFA600',
+            lightBlue: '#4D648D',
+            green: '#28A745',
+        };
+
+        new Chart(document.getElementById('knowledgeTypesChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Explicit Knowledge (Documented)', 'Tacit Knowledge (Experiential)'],
+                datasets: [{
+                    label: 'Value Distribution',
+                    data: [30, 70],
+                    backgroundColor: [vibrantPalette.blue, vibrantPalette.pink],
+                    borderColor: '#F0F4F8',
+                    borderWidth: 4,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                    },
+                    tooltip: sharedTooltipOptions.plugins.tooltip
+                }
+            }
+        });
+
+        new Chart(document.getElementById('ricefwPriorityChart'), {
+            type: 'bubble',
+            data: {
+                labels: ['Interfaces', 'Enhancements', 'Workflows', 'Reports', 'Conversions', 'Forms'],
+                datasets: [{
+                    label: 'High Priority',
+                    data: [
+                        {x: 5, y: 5, r: 25}, 
+                        {x: 5, y: 3, r: 20}, 
+                        {x: 4, y: 4, r: 22}  
+                    ],
+                    backgroundColor: vibrantPalette.pink,
+                }, {
+                    label: 'Medium Priority',
+                    data: [
+                        {x: 4, y: 2, r: 15}
+                    ],
+                    backgroundColor: vibrantPalette.orange,
+                }, {
+                    label: 'Low Priority',
+                    data: [
+                        {x: 1, y: 4, r: 12},
+                        {x: 3, y: 1, r: 10}
+                    ],
+                    backgroundColor: vibrantPalette.yellow,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        title: { display: true, text: 'Business Criticality (1-5)' },
+                        min: 0,
+                        max: 6,
+                    },
+                    y: {
+                        title: { display: true, text: 'Knowledge Complexity (1-5)' },
+                        min: 0,
+                        max: 6,
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.chart.data.labels[context.dataIndex] || '';
+                                return `${label}: (Crit: ${context.parsed.x}, Comp: ${context.parsed.y})`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('methodsChart'), {
+            type: 'bar',
+            data: {
+                labels: [
+                    wrapLabel('Paired Work / Shadowing', 16),
+                    wrapLabel('Storytelling / Recorded Walkthroughs', 16),
+                    wrapLabel('Structured Interviews', 16),
+                    wrapLabel('Developer Journals', 16),
+                    wrapLabel('Standard Documentation', 16)
+                ],
+                datasets: [{
+                    label: 'Effectiveness for Capturing Tacit Knowledge',
+                    data: [95, 90, 80, 75, 30],
+                    backgroundColor: [
+                        vibrantPalette.pink,
+                        vibrantPalette.purple,
+                        vibrantPalette.blue,
+                        vibrantPalette.lightBlue,
+                        vibrantPalette.yellow
+                    ],
+                    borderColor: '#F0F4F8',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: 'Effectiveness Score (%)'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: sharedTooltipOptions.plugins.tooltip
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+
